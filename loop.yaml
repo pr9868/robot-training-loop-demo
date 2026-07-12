@@ -1,0 +1,71 @@
+name: robot-training-loop
+description: One task, five stages, one closed loop.
+
+# Task presets. `kind` decides how Capture behaves:
+#   rl           -> learns from a reward function, needs no demonstrations
+#   manipulation -> learns from demonstrations, so Capture is real
+tasks:
+  cartpole:
+    label: Isaac-Cartpole-v0
+    kind: rl
+    num_envs: 4096
+  ant:
+    label: Isaac-Ant-v0
+    kind: rl
+    num_envs: 4096
+  humanoid:
+    label: Isaac-Humanoid-v0
+    kind: rl
+    num_envs: 4096
+  anymal_flat:
+    label: Isaac-Velocity-Flat-Anymal-C-v0
+    kind: rl
+    num_envs: 4096
+  franka_reach:
+    label: Isaac-Reach-Franka-v0
+    kind: rl
+    num_envs: 2048
+  # Phase 2 imitation-learning task (Isaac Lab Mimic → robomimic BC).
+  # Capture (teleop/download) → annotate+generate (Mimic) → BC train → play eval.
+  franka_stack:
+    label: Isaac-Stack-Cube-Franka-IK-Rel-v0
+    mimic_label: Isaac-Stack-Cube-Franka-IK-Rel-Mimic-v0
+    kind: imitation
+    num_envs: 1
+    generate_num_envs: 20
+    generation_num_trials: 1000
+
+# The loop as a DAG. Each stage declares its module, dependencies, the
+# artifacts it consumes/produces, and a resource hint. On one GPU the hint is
+# informational; a scheduler would use it at scale. Nothing here assumes a
+# single node.
+stages:
+  - name: capture
+    module: stages.capture
+    depends_on: []
+    outputs: [dataset]
+    resources: { gpu: 0 }
+  - name: simulate
+    module: stages.simulate
+    depends_on: [capture]
+    inputs: [dataset]
+    outputs: [training_data]
+    resources: { gpu: 1 }
+  - name: train
+    module: stages.train
+    depends_on: [simulate]
+    inputs: [training_data]
+    outputs: [checkpoint]
+    resources: { gpu: 1 }
+  - name: validate
+    module: stages.validate
+    depends_on: [train]
+    inputs: [checkpoint]
+    outputs: [eval]
+    resources: { gpu: 1 }
+  - name: deploy
+    module: stages.deploy
+    depends_on: [validate]
+    inputs: [checkpoint, eval]
+    outputs: [policy, next_run]
+    resources: { gpu: 1 }

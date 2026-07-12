@@ -1,0 +1,7 @@
+# Core orchestrator + dashboard server run on the Python standard library.
+# The only dependency is a YAML parser for loop.yaml.
+PyYAML>=6.0
+
+# Real-mode stages (simulator / RL / imitation training) bring their own
+# environment on the GPU box and are intentionally not pinned here. See
+# stages/*.py run_real() hooks and docs for the versions to install there.

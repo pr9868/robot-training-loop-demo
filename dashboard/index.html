@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Robot training loop</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <h1>Robot training loop</h1>
+    </div>
+    <form id="run-form" class="controls">
+      <div class="ctl-group">
+        <span class="ctl-label">config</span>
+        <select id="task" aria-label="task">
+          <option value="cartpole">cartpole</option>
+          <option value="franka_stack">franka_stack</option>
+        </select>
+        <select id="trainmode" aria-label="training mode">
+          <option value="real">real (train)</option>
+          <option value="mock">mock</option>
+        </select>
+        <label class="iters">demos
+          <select id="capture-source" title="Where the seed demonstrations come from (imitation tasks only)">
+            <option value="download">download seed set</option>
+            <option value="dataset">use existing on box</option>
+          </select>
+        </label>
+        <label class="iters">envs
+          <input id="envs" type="number" min="16" step="16" placeholder="default" style="width:72px" />
+          <button type="button" class="reset" data-target="envs" data-default="" title="reset to default">↺</button>
+        </label>
+        <label class="iters">train iters
+          <input id="trainiters" type="number" min="10" step="10" value="150" style="width:64px" />
+          <button type="button" class="reset" data-target="trainiters" data-default="150" title="reset to default (150)">↺</button>
+        </label>
+        <label class="iters">trials
+          <input id="trials" type="number" min="10" step="10" placeholder="1000" style="width:60px" title="Mimic demos to generate (imitation) — lower = faster" />
+          <button type="button" class="reset" data-target="trials" data-default="" title="reset to default (1000)">↺</button>
+        </label>
+        <label class="iters">loops
+          <input id="iterations" type="number" min="1" max="5" value="1" />
+          <button type="button" class="reset" data-target="iterations" data-default="1" title="reset to default (1)">↺</button>
+        </label>
+        <label class="iters"><input type="checkbox" id="live" /> live view</label>
+      </div>
+
+      <div class="ctl-group">
+        <span class="ctl-label">run</span>
+        <button type="submit" id="run-btn">Run loop</button>
+        <select id="run-select" aria-label="run"></select>
+      </div>
+
+      <div class="ctl-group">
+        <span class="ctl-label">export</span>
+        <select id="snap-mode" title="what the snapshot captures">
+          <option value="compact">snap: compact</option>
+          <option value="full">snap: full</option>
+        </select>
+        <button type="button" id="snap-btn" title="download a PNG of the dashboard">Snapshot</button>
+        <button type="button" id="report-btn" title="download a PDF run report">Report</button>
+        <button type="button" id="video-btn" title="open the rollout video of this run">Video</button>
+        <label class="iters" title="hands-free: per-stage snapshots during the run, then the report PDF, data JSON, rollout video, every artifact (dataset, checkpoint, policy), and a full snapshot when it finishes"><input type="checkbox" id="autosnap" /> auto-capture</label>
+      </div>
+    </form>
+  </header>
+
+  <main>
+    <section id="meta" class="meta"></section>
+    <div id="runstatus" class="runstatus"></div>
+    <section id="summary" class="summary"></section>
+    <section id="ring" class="ring" aria-label="loop stages"></section>
+    <section id="belt" class="belt"></section>
+    <section id="dataflow" class="dataflow"></section>
+    <section id="timing" class="timing"></section>
+    <section id="live-panel" class="live-panel"></section>
+    <section id="cards" class="cards"></section>
+    <section id="history" class="history"></section>
+    <section id="recent" class="recent"></section>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

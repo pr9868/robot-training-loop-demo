@@ -1,0 +1,24 @@
+# run artifacts and reports
+runs/
+!runs/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# os / editor
+.DS_Store
+*.log
+.vscode/
+.idea/
+
+# build output + scratch
+build/
+rollout_videos/
+_play_from_box.py
+
+# large raw screen recordings (privacy: may show host IP; too big for GitHub) — use Releases/LFS
+*.mov
