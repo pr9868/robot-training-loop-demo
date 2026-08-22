@@ -4,11 +4,23 @@ A minimal, orchestrated **robot training loop** that runs end to end on a single
 
 Supports both reinforcement-learning tasks (e.g. Cartpole, via rsl_rl PPO) and imitation-learning tasks (e.g. Franka cube-stack, via Isaac Lab Mimic + robomimic behavior cloning).
 
-> This repository is the reference implementation. A companion article covers the concepts, design rationale, and results.
+> This repository is the reference implementation. The companion series covers the [five-stage mental model](https://roughcut.dev/writing/a-robot-training-center-is-one-loop/), the [build and measured runs](https://roughcut.dev/projects/testing-the-robot-training-loop/), and [what changed between reinforcement and imitation learning](https://roughcut.dev/projects/what-the-robot-training-loop-taught-me/).
 
-![Robot training loop dashboard — a completed run](docs/media/snapshots/franka_stack-20260711-214634__snapshot-full-162157.png)
+## Experience at a glance
 
-A [sample run report (PDF)](docs/media/reports/franka_stack-20260711-214634__report.pdf), example rollout clips, and more screenshots are under [`docs/media/`](./docs/media/).
+The dashboard is both the launch surface and the run record. During a run, the five stage cards make the handoff visible without reading a terminal:
+
+![Cartpole training in progress: Capture is skipped, Simulate is complete, Train is running, and Validate and Deploy are pending](docs/media/snapshots/cartpole-running-stage.png)
+
+After completion, the same contract exposes two very different execution shapes. Cartpole learns by reinforcement inside the simulator, so nearly all of its three-minute run lands in Train:
+
+![Completed Cartpole dashboard with configuration, stage timing, reward, validation, and deployment evidence](docs/media/snapshots/cartpole-complete-dashboard.png)
+
+Franka learns by imitation. Its expanded stage cards show the handoff from 10 seed demonstrations to 1,000 Mimic-generated demonstrations, offline behavior-cloning training, and a 72% result over 50 simulated evaluation episodes:
+
+![Completed Franka imitation-learning run with expanded Capture, Simulate, Train, and Validate evidence](docs/media/snapshots/franka-stage-details.png)
+
+A [sample run report (PDF)](docs/media/reports/franka_stack-20260711-214634__report.pdf), example rollout clips, full auto-captured screenshots, and a media provenance note are under [`docs/media/`](./docs/media/).
 
 ## Modes
 
@@ -81,4 +93,3 @@ Every stage writes one JSON report into `runs/<run_id>/` with a shared envelope 
 ## License
 
 MIT — see [LICENSE](./LICENSE).
-
